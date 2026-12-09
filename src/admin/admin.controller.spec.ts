@@ -1,6 +1,10 @@
 import { INestApplication } from '@nestjs/common';
 import request from 'supertest';
-import { createJwtTestApp, JwtTestApp } from '../auth/testing/jwt-test-app';
+import {
+  createJwtTestApp,
+  JwtTestApp,
+  TEST_USER_EMAIL,
+} from '../auth/testing/jwt-test-app';
 import { AdminController } from './admin.controller';
 import { AdminService } from './admin.service';
 
@@ -111,7 +115,19 @@ describe('AdminController (auth)', () => {
       expect(adminService[service]).not.toHaveBeenCalled();
     });
 
-    it('유효한 토큰이면 200과 envelope 을 반환한다', async () => {
+    it('로그인했지만 관리자가 아니면 403을 반환하고 서비스를 호출하지 않는다', async () => {
+      const userToken = ctx.signToken({
+        sub: 'user-uuid',
+        email: TEST_USER_EMAIL,
+      });
+      await request(app.getHttpServer())
+        [method](path)
+        .set('Authorization', `Bearer ${userToken}`)
+        .expect(403);
+      expect(adminService[service]).not.toHaveBeenCalled();
+    });
+
+    it('관리자 토큰이면 200과 envelope 을 반환한다', async () => {
       const res = await request(app.getHttpServer())
         [method](path)
         .set('Authorization', `Bearer ${ctx.signToken()}`)

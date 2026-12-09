@@ -20,6 +20,7 @@ import {
   ApiBearerAuth,
   ApiBody,
   ApiConsumes,
+  ApiForbiddenResponse,
   ApiOkResponse,
   ApiOperation,
   ApiParam,
@@ -28,6 +29,7 @@ import {
   ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
+import { AdminGuard } from '../auth/admin.guard';
 import { DocsService } from './docs.service';
 import { CreateDocumentDto } from './dto/create-document.dto';
 import { UpdateDocumentDto } from './dto/update-document.dto';
@@ -121,9 +123,10 @@ export class DocsController {
   constructor(private readonly docsService: DocsService) {}
 
   @Post()
-  @UseGuards(JwtAuthGuard)
+  @UseGuards(JwtAuthGuard, AdminGuard)
   @ApiBearerAuth('bearer')
   @ApiUnauthorizedResponse({ description: '유효한 JWT가 없으면 401을 반환합니다.' })
+  @ApiForbiddenResponse({ description: 'ADMIN_EMAILS 에 등록된 관리자가 아니면 403을 반환합니다.' })
   @ApiOperation({ summary: '문서 등록', description: 'Markdown 파일을 등록하고 선택한 원본 URL을 근거 링크로 저장합니다.' })
   @ApiConsumes('multipart/form-data')
   @ApiBody(DOCUMENT_FORM_SCHEMA)
@@ -168,9 +171,10 @@ export class DocsController {
   }
 
   @Put(':id')
-  @UseGuards(JwtAuthGuard)
+  @UseGuards(JwtAuthGuard, AdminGuard)
   @ApiBearerAuth('bearer')
   @ApiUnauthorizedResponse({ description: '유효한 JWT가 없으면 401을 반환합니다.' })
+  @ApiForbiddenResponse({ description: 'ADMIN_EMAILS 에 등록된 관리자가 아니면 403을 반환합니다.' })
   @ApiOperation({ summary: '문서 수정', description: '문서 제목을 수정하거나 Markdown 파일을 교체해 재색인합니다.' })
   @ApiParam({ name: 'id', type: Number, description: '문서 ID' })
   @ApiConsumes('multipart/form-data')
@@ -187,9 +191,10 @@ export class DocsController {
   }
 
   @Delete(':id')
-  @UseGuards(JwtAuthGuard)
+  @UseGuards(JwtAuthGuard, AdminGuard)
   @ApiBearerAuth('bearer')
   @ApiUnauthorizedResponse({ description: '유효한 JWT가 없으면 401을 반환합니다.' })
+  @ApiForbiddenResponse({ description: 'ADMIN_EMAILS 에 등록된 관리자가 아니면 403을 반환합니다.' })
   @ApiOperation({ summary: '문서 삭제' })
   @ApiParam({ name: 'id', type: Number, description: '문서 ID' })
   @ApiOkResponse({ description: '삭제된 문서와 청크 수를 반환합니다.' })
@@ -199,9 +204,10 @@ export class DocsController {
   }
 
   @Post(':id/reindex')
-  @UseGuards(JwtAuthGuard)
+  @UseGuards(JwtAuthGuard, AdminGuard)
   @ApiBearerAuth('bearer')
   @ApiUnauthorizedResponse({ description: '유효한 JWT가 없으면 401을 반환합니다.' })
+  @ApiForbiddenResponse({ description: 'ADMIN_EMAILS 에 등록된 관리자가 아니면 403을 반환합니다.' })
   @ApiOperation({ summary: '문서 재색인' })
   @ApiParam({ name: 'id', type: Number, description: '문서 ID' })
   @ApiOkResponse({ description: '재색인 상태를 반환합니다.' })

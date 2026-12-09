@@ -2,6 +2,7 @@ import { Body, Controller, DefaultValuePipe, Get, Param, ParseIntPipe, Patch, Qu
 import {
   ApiBearerAuth,
   ApiBody,
+  ApiForbiddenResponse,
   ApiOkResponse,
   ApiOperation,
   ApiParam,
@@ -10,13 +11,15 @@ import {
   ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
+import { AdminGuard } from '../auth/admin.guard';
 import { AdminService } from './admin.service';
 import { UpdateUnansweredDto } from './dto/update-unanswered.dto';
 
 @ApiTags('Admin')
 @ApiBearerAuth('bearer')
 @ApiUnauthorizedResponse({ description: '유효한 JWT가 없으면 401을 반환합니다.' })
-@UseGuards(JwtAuthGuard)
+@ApiForbiddenResponse({ description: 'ADMIN_EMAILS 에 등록된 관리자가 아니면 403을 반환합니다.' })
+@UseGuards(JwtAuthGuard, AdminGuard)
 @Controller('admin')
 export class AdminController {
   constructor(private readonly adminService: AdminService) {}
