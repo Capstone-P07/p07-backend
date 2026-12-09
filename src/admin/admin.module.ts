@@ -7,6 +7,7 @@ import { Feedback } from './entities/feedback.entity';
 import { ChatLog } from '../chat/entities/chat-log.entity';
 import { SearchLog } from '../search/entities/search-log.entity';
 import { Document } from '../docs/entities/document.entity';
+import { AuthModule } from '../auth/auth.module';
 
 @Module({
   imports: [
@@ -17,6 +18,7 @@ import { Document } from '../docs/entities/document.entity';
       SearchLog,
       Document,
     ]),
+    AuthModule,
   ],
   controllers: [AdminController],
   providers: [AdminService],
