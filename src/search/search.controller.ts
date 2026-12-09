@@ -3,6 +3,7 @@ import { ApiBody, ApiOkResponse, ApiOperation, ApiQuery, ApiTags } from '@nestjs
 import { SearchQueryDto } from './dto/search-query.dto';
 import { SearchService } from './search.service';
 
+// 의도적으로 공개 엔드포인트: 비로그인 사용자도 챗봇/FAQ(/search/faq)를 쓰므로 인증 가드를 두지 않는다.
 @ApiTags('Search')
 @Controller('search')
 export class SearchController {

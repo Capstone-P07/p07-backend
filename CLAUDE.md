@@ -62,6 +62,7 @@ Loaded via `@nestjs/config` (global in `app.module.ts:14`):
 ```
 DB_HOST, DB_PORT, DB_USERNAME, DB_PASSWORD, DB_DATABASE
 JWT_SECRET, JWT_EXPIRES_IN
+ADMIN_EMAILS               # 관리자 이메일, 쉼표 구분 (예: a@riido.io,b@riido.io). 비어 있으면 관리자 없음
 PORT                       # default 3000
 ```
 
@@ -74,6 +75,8 @@ DB/Redis expected to run via `p07-infra/docker-compose.yml` on localhost.
 ## Auth Pattern (reference)
 
 `auth.module.ts:19-22` registers `JwtModule.registerAsync` with `ConfigService`. Protect endpoints with `@UseGuards(JwtAuthGuard)` (see `auth.controller.ts:25-49`). Other modules import `AuthModule` to reuse the guard.
+
+관리자 전용 API(`/admin/*`, 문서 등록/수정/삭제/재색인)는 `@UseGuards(JwtAuthGuard, AdminGuard)`. `AdminGuard`(`auth/admin.guard.ts`)는 JWT 의 email 이 `ADMIN_EMAILS` 에 있는지 **대소문자까지 정확히** 비교한다 (가입 시 이메일 대소문자를 구분해 저장하므로). 목록이 비면 전원 403. 로그인만 했고 관리자가 아니면 403, 토큰이 없거나 틀리면 401.
 
 ## Conventions
 
