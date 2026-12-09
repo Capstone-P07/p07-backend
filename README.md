@@ -25,6 +25,39 @@
 
 [Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
 
+## 환경변수
+
+`.env` 또는 배포 환경에 아래 값을 설정합니다.
+
+| 이름 | 설명 |
+|---|---|
+| `DB_HOST`, `DB_PORT`, `DB_USERNAME`, `DB_PASSWORD`, `DB_DATABASE` | PostgreSQL 접속 정보 |
+| `REDIS_URL` | Redis 주소 (기본 `redis://localhost:6379`) |
+| `JWT_SECRET`, `JWT_EXPIRES_IN` | 로그인 토큰 서명 키 / 만료 시간(초) |
+| `OPENAI_API_KEY` | 답변 생성용 LLM 키 |
+| `ADMIN_EMAILS` | **관리자 이메일 목록**, 쉼표로 구분 (예: `admin@riido.io,other@riido.io`) |
+| `PORT` | 서버 포트 (기본 4000) |
+
+> `ADMIN_EMAILS` 를 비워두면 **아무도 관리자 기능을 쓸 수 없습니다.**
+> 이메일은 대소문자까지 정확히 같아야 합니다 (`Admin@riido.io` 와 `admin@riido.io` 는 다른 계정).
+
+## 인증 / 관리자 권한
+
+로그인(`POST /api/auth/login`)으로 받은 토큰을 `Authorization: Bearer <토큰>` 헤더로 보냅니다.
+
+| API | 필요한 권한 |
+|---|---|
+| `GET /api/docs`, `GET /api/docs/:id`, `GET /api/docs/:id/chunks` | 없음 (누구나) |
+| `POST /api/search`, `GET /api/search/faq`, 챗봇 | 없음 (로그인은 선택) |
+| `POST /api/docs`, `PUT /api/docs/:id`, `DELETE /api/docs/:id`, `POST /api/docs/:id/reindex` | **관리자** |
+| `/api/admin/*` (통계, 미해결 질문) | **관리자** |
+| `/api/auth/me`, `/api/logs/chat/history` 등 내 정보 | 로그인 |
+
+- 토큰이 없거나 잘못/만료됨 → `401`
+- 로그인했지만 `ADMIN_EMAILS` 에 없는 계정 → `403` (`관리자 권한이 필요합니다.`)
+
+Swagger(`/api-docs`)에서 자물쇠 표시가 있는 API는 우측 상단 **Authorize** 에 토큰을 넣고 호출하세요.
+
 ## Project setup
 
 ```bash
