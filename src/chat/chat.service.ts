@@ -9,6 +9,7 @@ import { Observable, Subject } from 'rxjs';
 
 @Injectable()
 export class ChatService {
+  private static readonly HISTORY_LIMIT = 10;
 
   constructor(
     private searchService: SearchService,
@@ -41,11 +42,18 @@ export class ChatService {
           (chunk: any) => chunk.score >= allChunks[0].score * 0.3 //상대 임계값 적용
         ) : [];
 
-        const previousLogs = await this.chatLogRepo.find({
+        // 최근 대화 10개(메시지 기준 = Q/A 5쌍)를 가져온 뒤 시간순으로 되돌린다.
+        // user/assistant 로그는 같은 트랜잭션에서 저장되어 createdAt 이 같을 수 있으므로 id 로 순서를 보장한다.
+        const recentLogs = await this.chatLogRepo.find({
           where: { sessionId },
-          order: { createdAt: 'ASC' },
-          take: 10,
+          order: { createdAt: 'DESC', id: 'DESC' },
+          take: ChatService.HISTORY_LIMIT,
         });
+        const previousLogs = recentLogs.reverse();
+        // 질문이 잘려나간 assistant 메시지로 시작하지 않도록 맨 앞의 assistant 로그는 제외한다.
+        while (previousLogs.length > 0 && previousLogs[0].role === 'assistant') {
+          previousLogs.shift();
+        }
         const previousMessages = previousLogs.map(log => ({
           role: log.role as 'user' | 'assistant',
           content: log.message,
